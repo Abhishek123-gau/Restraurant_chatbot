@@ -16,8 +16,10 @@ Leveraging a local Language Model (LLM) through Ollama for natural language unde
 ## Folder Structure
 - `llm.py`: Configures the prompt and calls the Ollama model to extract information and parse it into a structured Pydantic model.
 - `orchestrator.py`: The core logic that manages the user conversation loop, manages history, calls the LLM, and triggers tools.
-- `server.py`: A FastAPI server application containing a health check and an endpoint (`/run-orchestration`) to run the chatbot loop.
+- `server.py`: A FastAPI server application with CORS enabled containing an endpoint (`/chat`) to process requests.
 - `tools.py`: Contains asynchronous dummy/simulated tools `cancel_order` and `send_mail` with built-in random failure simulation.
+- `app.py`: Streamlit-based web frontend.
+- `Chat.html` / `script.js` / `style.css`: A custom vanilla web UI (HTML/JS/CSS) that communicates with the local FastAPI server.
 
 ## Prerequisites
 
@@ -59,7 +61,7 @@ python orchestrator.py
 
 ### 2. FastAPI Server Mode
 
-You can run the web server using `uvicorn`:
+You can run the web server using `uvicorn`. Note that Cross-Origin Resource Sharing (CORS) is enabled to allow communication from custom local frontends:
 
 ```bash
 uvicorn server:app --reload
@@ -96,3 +98,11 @@ To run the interactive web-based frontend created using Streamlit:
    ```
 
 This will start a local server and automatically open a tab in your default web browser where you can interact with the chatbot interface.
+
+### 4. Custom Web UI (HTML/JS Frontend)
+
+Alongside Streamlit, this project provides a vanilla web UI. Since the FastAPI server has CORS enabled, you can run the backend and then simply open the HTML file:
+
+1. Start the FastAPI server (see step 2 above).
+2. Open the `Chat.html` file in any modern web browser.
+3. The frontend (`script.js` and `style.css`) will automatically communicate with the backend via `http://127.0.0.1:8000/chat`.
