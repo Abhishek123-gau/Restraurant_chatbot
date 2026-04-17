@@ -67,7 +67,19 @@ uvicorn server:app --reload
 
 Once running, you can access the server at `http://127.0.0.1:8000/`.
 - `GET /` : Returns a health check message `{"message": "FastAPI is running"}`
-- `GET /run-orchestration` : Triggers the orchestrator function. *(Note: Since the orchestrator currently relies on `input()`, triggering this API endpoint from a browser/HTTP client might hang the server as it waits for terminal STDIN. This is intended primarily for backend integration.)*
+- `POST /chat` : The primary endpoint to interact with the LLM via HTTP. You can send JSON bodies to this endpoint to test the full orchestration loop.
+  
+  **Test using cURL (Command Prompt):**
+  ```cmd
+  curl -X POST -H "Content-Type: application/json" -d "{\\"query\\":\\"Cancel my order 12345\\"}" http://127.0.0.1:8000/chat
+  ```
+
+  **Test using cURL (PowerShell):**
+  ```powershell
+  curl.exe -X POST -H "Content-Type: application/json" -d '{"query":"Cancel my order 12345"}' http://127.0.0.1:8000/chat
+  ```
+
+- `GET /run-orchestration` : Triggers the traditional orchestrator function. *(Note: Since the orchestrator currently relies on `input()`, triggering this API endpoint from a browser/HTTP client might hang the server as it waits for terminal STDIN. This is intended primarily for backend testing/integration.)*
 
 ### 3. Streamlit UI Mode (Frontend)
 
