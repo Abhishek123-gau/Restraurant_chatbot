@@ -1,5 +1,8 @@
 # Restaurant Chatbot
 
+<img width="804" height="128" alt="image" src="https://github.com/user-attachments/assets/e13bc0b7-b1eb-4c59-bbd9-ab624405deef" />
+
+
 A simple AI-powered restaurant chatbot designed to extract order IDs and email addresses from user queries and perform backend actions like order cancellation and sending email notifications.
 
 Leveraging a local Language Model (LLM) through Ollama for natural language understanding, it interacts with users conversationally or can be triggered via a FastAPI backend.
