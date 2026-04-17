@@ -7,11 +7,24 @@ A simple AI-powered restaurant chatbot designed to extract order IDs and email a
 
 Leveraging a local Language Model (LLM) through Ollama for natural language understanding, it interacts with users conversationally or can be triggered via a FastAPI backend.
 
-## Architecture & Features
-- **Local LLM Integration:** Uses `ollama` with the `qwen2.5:7b` model to parse structured JSON data (`order_id` and `email_id`) out of plain text queries.
-- **FastAPI Server:** Provides an endpoint to trigger the orchestration flow.
-- **Async Execution:** Utilizes Python's `asyncio` for simulating real-world asynchronous operations like network communication and SMTP servers.
-- **Interactive Console:** CLI-based chat loop for terminal usage.
+## Architecture & Design Choices
+
+### 1. State Management
+State is handled using an in-memory `memory = []` list appended during each interaction. This acts as a conversational history, logging `user` and `assistant` contexts. Passing this structured memory context back to the LLM at each stage ensures continuity and multi-turn conversation support without the overhead of external persistent databases.
+
+### 2. Asynchronous Tasks
+Execution of external, potentially long-running I/O operations (like database interactions for `cancel_order` or SMTP for `send_mail`) is handled asynchronously using Python's `asyncio`. When the application triggers these mocks in `tools.py`, it `await`s their completion. This non-blocking architecture allows the FastAPI server to process concurrent HTTP requests without freezing the event loop.
+
+### 3. Handling LLM Unreliability
+LLMs are unpredictable and occasionally generate hallucinated keys or non-structured text. This application mitigates unreliability through:
+- **Strict Schema Enforcement:** It uses Pydantic alongside Ollama's `format` parameter to constrain outputs strictly to the expected JSON schema.
+- **Graceful Failures:** If JSON parsing errors do occur, a `try-except` fallback in `llm.py` catches the `ValidationError` and returns an empty schema object (nulling the properties) to avoid application crashes.
+- **Conversational Recovery:** The orchestrator checks if core attributes (`order_id` or `email_id`) are missing and actively prompts the user to supply the precise missing data, self-correcting the interaction.
+
+### 4. Core Features
+- **Local LLM Integration:** Uses `ollama` with the `qwen2.5:7b` model.
+- **FastAPI Server:** Provides robust endpoints `/chat` to handle HTTP requests.
+- **Interactive Interfaces:** Provides a CLI loop, Streamlit web app, and vanilla HTML/JS frontend.
 
 ## Folder Structure
 - `llm.py`: Configures the prompt and calls the Ollama model to extract information and parse it into a structured Pydantic model.
